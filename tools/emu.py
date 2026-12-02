@@ -49,6 +49,12 @@ CHUNK = 300000                      # instructions between SysTick ticks (~0.5 m
 RETURN_STUB = 0x0007fff0            # end of ITCM, never used by the image
 BUTTONS = {'MENU': 31, 'EXIT': 24, 'EFX': 25, 'SAVE': 26, 'DRUM': 27, 'GLOBAL': 28, 'CTRL': 29, 'EXP': 30,
            'A': 21, 'B': 20, 'C': 23, 'D': 22, 'UP': 17, 'DOWN': 16}
+# the QME-100's keys in the same word (in[0] << 24 | in[1] << 16 | in[2] << 8 | in[3]): the original's key code n is
+# bit n of in[0..2] (board/qme200/controls.c has what each does in waveod); MENU and EXP are GPIO3 pins of their own
+BUTTONS_QME100 = {'FX1': 24, 'FX2': 25, 'AMP': 26, 'NR': 27, 'CAB': 28, 'EQ': 29, 'MOD': 30, 'DLY': 31, 'RVB': 16,
+                  'GLOBAL': 17, 'EXIT': 18, 'CTRL': 19, 'SAVE': 20, 'EFX': 21, 'A': 8, 'B': 9, 'C': 10,
+                  'FS1': 8, 'FS2': 9, 'FS3': 10}
+GPIO3_KEYS_QME100 = {'MENU': 3, 'EXP': 17}          # 0 = pressed
 ENCODERS = {'MENU': 0, 'K1': 1, 'K2': 2, 'K3': 3}
 EXT_SWITCHES = {'FS1': 16, 'FS2': 22}       # GPIO1 pins of the EXP 2 jack's switches, 0 = pressed
 POT_CHANNELS = {'MASTER': 13, 'EXP1': 15, 'EXP2': 11}   # ADC_ETC result slots (board/qme200/controls.c)
@@ -364,6 +370,7 @@ class Board:
         self.played = {}                        # what that output played, by sample
         self.buttons = 0xffffffff               # shift register word, 0 = pressed
         self.ext = 0                            # EXT_SWITCHES pressed (GPIO1 bits)
+        self.gpio3_keys = 0                     # QME-100: GPIO3_KEYS_QME100 pressed (GPIO3 bits)
         self.enc = [0, 0, 0, 0]
         self.shift_word, self.shift_bit, self.g1, self.g2, self.g3 = 0xffffffff, 0, 0, 0, 0
         self.touch = GT911()
@@ -649,6 +656,9 @@ class Board:
             v = (v & ~4) | (bit << 2)
             for pin in EXT_SWITCHES.values():   # the jack's switches idle high (pulled up)
                 v = v & ~(1 << pin) if self.ext >> pin & 1 else v | 1 << pin
+        elif a4 == GPIO3 and self.qme100:       # the QME-100's MENU / EXP keys idle high (pulled up)
+            for pin in GPIO3_KEYS_QME100.values():
+                v = v & ~(1 << pin) if self.gpio3_keys >> pin & 1 else v | 1 << pin
         elif a4 == GPIO3 + 8:                   # PSR: the touch bus lines, INT idle high
             scl, sda = self.touch_lines()
             v = (v & ~(1 << TOUCH_SCL | 1 << TOUCH_SDA)) | scl << TOUCH_SCL | sda << TOUCH_SDA | 1 << TOUCH_INT
@@ -924,11 +934,14 @@ def main():
             keys = BUTTONS_QME100 if b.qme100 else BUTTONS
             mask = sum(1 << keys[n] for n in names if n in keys)
             ext = sum(1 << EXT_SWITCHES[n] for n in names if n in EXT_SWITCHES)
+            g3 = sum(1 << GPIO3_KEYS_QME100[n] for n in names if b.qme100 and n in GPIO3_KEYS_QME100)
             b.buttons &= ~mask
             b.ext |= ext
+            b.gpio3_keys |= g3
             b.run_ms(800 if p[0] == 'hold' else 60)
             b.buttons |= mask
             b.ext &= ~ext
+            b.gpio3_keys &= ~g3
             b.run_ms(60)
         elif p[0] in ('tap', 'long', 'drag'):
             pts = [tuple(int(v) for v in q.split(',')) for q in p[1:]]
