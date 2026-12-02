@@ -52,7 +52,7 @@ BUTTONS = {'MENU': 31, 'EXIT': 24, 'EFX': 25, 'SAVE': 26, 'DRUM': 27, 'GLOBAL': 
 # the QME-100's keys in the same word (in[0] << 24 | in[1] << 16 | in[2] << 8 | in[3]): the original's key code n is
 # bit n of in[0..2] (board/qme200/controls.c has what each does in waveod); MENU and EXP are GPIO3 pins of their own
 BUTTONS_QME100 = {'FX1': 24, 'FX2': 25, 'AMP': 26, 'NR': 27, 'CAB': 28, 'EQ': 29, 'MOD': 30, 'DLY': 31, 'RVB': 16,
-                  'GLOBAL': 17, 'EXIT': 18, 'CTRL': 19, 'SAVE': 20, 'EFX': 21, 'A': 8, 'B': 9, 'C': 10,
+                  'GLOBAL': 17, 'HOME': 18, 'EXIT': 19, 'SAVE': 20, 'EFX': 21, 'A': 8, 'B': 9, 'C': 10,
                   'FS1': 8, 'FS2': 9, 'FS3': 10}
 GPIO3_KEYS_QME100 = {'MENU': 3, 'EXP': 17}          # 0 = pressed
 ENCODERS = {'MENU': 0, 'K1': 1, 'K2': 2, 'K3': 3}

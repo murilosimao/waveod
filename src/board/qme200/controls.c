@@ -26,7 +26,8 @@
  */
 static const struct { uint32_t raw; uint32_t button; } button_map[] = {
     { 1u << 8, BTN_FS_A },       { 1u << 9, BTN_FS_B },       { 1u << 10, BTN_FS_C },      /* codes 16-18 */
-    { 1u << 17, BTN_GLOBAL },    { 1u << 18, BTN_EXIT },      { 1u << 19, BTN_CTRL },      /* codes 9-11 */
+    { 1u << 17, BTN_GLOBAL },    { 1u << 18, BTN_EXIT },      { 1u << 19, BTN_EXIT },      /* codes 9-11: 10 goes
+                                                                     home, 11 one level back in the original */
     { 1u << 20, BTN_SAVE },      { 1u << 21, BTN_EFX },                                    /* codes 12, 13 */
 };
 #define GPIO3_MENU 3
