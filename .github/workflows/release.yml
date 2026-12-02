@@ -21,8 +21,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag to build (vX.Y.Z)
-        required: true
+        description: Tag to build (vX.Y.Z); empty = only the two Studio apps of the chosen branch, as artifacts
+        required: false
+        default: ''
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -41,11 +42,11 @@ env:
   PYTHON_VERSION: '3.13'
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
   # a pull request builds the apps of its own head, named after it (nothing is released)
-  NAME: ${{ github.event.release.tag_name || inputs.tag || format('pr{0}', github.event.pull_request.number) }}
+  NAME: ${{ github.event.release.tag_name || inputs.tag || (github.event.pull_request.number && format('pr{0}', github.event.pull_request.number)) || format('dev-{0}', github.sha) }}
 
 jobs:
   firmware:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'release' || inputs.tag != ''
     runs-on: windows-latest
     defaults:
       run:
@@ -216,7 +217,7 @@ jobs:
         run: uv sync --locked --group release
 
       - name: The tag is the version
-        if: github.event_name != 'pull_request'
+        if: env.TAG != ''
         run: |
           python tools/version.py check
           test "v$(head -n 1 VERSION | tr -d '[:space:]')" = "$TAG" || { echo "tag $TAG, but VERSION differs"; exit 1; }
@@ -243,7 +244,7 @@ jobs:
           if-no-files-found: error
 
   attach:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'release' || inputs.tag != ''
     needs: [firmware, studio-windows, studio-macos]
     runs-on: ubuntu-latest
     steps:
