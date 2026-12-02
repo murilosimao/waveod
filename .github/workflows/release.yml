@@ -24,6 +24,12 @@ on:
         description: Tag to build (vX.Y.Z); empty = only the two Studio apps of the chosen branch, as artifacts
         required: false
         default: ''
+      mac_runner:
+        description: macOS runner (macos-latest is Apple silicon; macos-15-intel when those queue for too long)
+        required: false
+        default: macos-latest
+        type: choice
+        options: [macos-latest, macos-15-intel]
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -190,7 +196,7 @@ jobs:
           if-no-files-found: error
 
   studio-macos:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
