@@ -25,11 +25,11 @@ on:
         required: false
         default: ''
       mac_runner:
-        description: macOS runner (macos-latest is Apple silicon; macos-15-intel when those queue for too long)
+        description: "macOS runner (Apple silicon: macos-latest, macos-14, macos-15; Intel: macos-15-intel, when those queue)"
         required: false
         default: macos-latest
         type: choice
-        options: [macos-latest, macos-15-intel]
+        options: [macos-latest, macos-14, macos-15, macos-15-intel]
   pull_request:
     paths:
       - .github/workflows/release.yml
